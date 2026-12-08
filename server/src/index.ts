@@ -1,5 +1,5 @@
 import { config as loadEnv } from 'dotenv';
-import Fastify from 'fastify';
+import Fastify, { type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
 
 loadEnv({ quiet: true });
@@ -14,9 +14,9 @@ const CORS_ORIGINS = (process.env.CORS_ORIGINS ?? 'http://localhost:3000')
     .map((origin) => origin.trim())
     .filter(Boolean);
 
-const app = Fastify({ logger: true });
+export async function buildServer(): Promise<FastifyInstance> {
+    const app = Fastify({ logger: true });
 
-async function buildServer() {
     await app.register(cors, {
         origin: CORS_ORIGINS,
     });
@@ -24,12 +24,28 @@ async function buildServer() {
     app.get('/health', async () => {
         return { status: 'ok' };
     });
+
+    return app;
 }
 
 async function start() {
-    try {
-        await buildServer();
+    const app = await buildServer();
 
+    const shutdown = async (signal: NodeJS.Signals) => {
+        app.log.info({ signal }, 'shutting down');
+        try {
+            await app.close();
+            process.exit(0);
+        } catch (err) {
+            app.log.error(err);
+            process.exit(1);
+        }
+    };
+
+    process.once('SIGINT', shutdown);
+    process.once('SIGTERM', shutdown);
+
+    try {
         await app.listen({ port: PORT, host: HOST });
     } catch (err) {
         app.log.error(err);
@@ -37,4 +53,6 @@ async function start() {
     }
 }
 
-start();
+if (require.main === module) {
+    void start();
+}
