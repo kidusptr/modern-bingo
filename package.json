@@ -30,5 +30,8 @@
   "bugs": {
     "url": "https://github.com/kidusptr/modern-bingo/issues"
   },
-  "homepage": "https://github.com/kidusptr/modern-bingo#readme"
+  "homepage": "https://github.com/kidusptr/modern-bingo#readme",
+  "overrides": {
+    "valibot": "1.6.0"
+  }
 }
