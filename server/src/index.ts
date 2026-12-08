@@ -1,5 +1,11 @@
+import { config as loadEnv } from 'dotenv';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
+
+loadEnv({ quiet: true });
+
+const PORT = Number(process.env.PORT ?? 4000);
+const HOST = process.env.HOST ?? '0.0.0.0';
 
 const app = Fastify({ logger: true });
 
@@ -17,12 +23,7 @@ async function start() {
     try {
         await buildServer();
 
-        await app.listen({
-            port: 4000,
-            host: '0.0.0.0',
-        });
-
-        console.log('Server running on http://localhost:4000');
+        await app.listen({ port: PORT, host: HOST });
     } catch (err) {
         app.log.error(err);
         process.exit(1);
