@@ -7,11 +7,18 @@ loadEnv({ quiet: true });
 const PORT = Number(process.env.PORT ?? 4000);
 const HOST = process.env.HOST ?? '0.0.0.0';
 
+// Comma-separated list of allowed browser origins, e.g. the Mini App URL.
+// Defaults to the local Next.js dev server; set explicitly in production.
+const CORS_ORIGINS = (process.env.CORS_ORIGINS ?? 'http://localhost:3000')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
 const app = Fastify({ logger: true });
 
 async function buildServer() {
     await app.register(cors, {
-        origin: true,
+        origin: CORS_ORIGINS,
     });
 
     app.get('/health', async () => {
